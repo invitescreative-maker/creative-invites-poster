@@ -86,6 +86,8 @@ def raw_url(path):
 # ------------------------------------------------------------ previews
 def send_preview(job):
     head = f"PREVIEW: {job['title']}\n{job.get('kind', 'reel').upper()} | {nice(job['post_at'])}"
+    if job.get("ai"):
+        head += " | AI label ON"
     files = [job["video"]] if job.get("video") else job.get("images", [])
     missing = [f for f in files if not (ROOT / f).exists()]
     if missing or not files:
@@ -195,16 +197,18 @@ def wait_finished(cid, limit=900):
 
 def publish(job) -> str:
     kind, caption = job.get("kind", "reel"), job.get("caption", "")
+    # Meta's self-disclosure flag ("AI info" label); only settable when the container is created
+    ai = {"is_ai_generated": "true"} if job.get("ai") else {}
     if kind == "carousel":
         kids = [api("POST", f"{IG_USER}/media", image_url=raw_url(i), is_carousel_item="true")["id"] for i in job["images"]]
-        cid = api("POST", f"{IG_USER}/media", media_type="CAROUSEL", children=",".join(kids), caption=caption)["id"]
+        cid = api("POST", f"{IG_USER}/media", media_type="CAROUSEL", children=",".join(kids), caption=caption, **ai)["id"]
     elif kind == "story":
-        cid = api("POST", f"{IG_USER}/media", media_type="STORIES", video_url=raw_url(job["video"]))["id"]
+        cid = api("POST", f"{IG_USER}/media", media_type="STORIES", video_url=raw_url(job["video"]), **ai)["id"]
     else:
         body = {"media_type": "REELS", "video_url": raw_url(job["video"]), "caption": caption, "share_to_feed": "true"}
         if job.get("cover"):
             body["cover_url"] = raw_url(job["cover"])
-        cid = api("POST", f"{IG_USER}/media", **body)["id"]
+        cid = api("POST", f"{IG_USER}/media", **body, **ai)["id"]
     wait_finished(cid)
     media_id = api("POST", f"{IG_USER}/media_publish", creation_id=cid)["id"]
     try:

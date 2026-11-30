@@ -20,6 +20,7 @@ ap.add_argument("--video", required=True)
 ap.add_argument("--caption-file")
 ap.add_argument("--at", required=True, help='"YYYY-MM-DD HH:MM" IST')
 ap.add_argument("--kind", default="reel", choices=["reel", "story"])
+ap.add_argument("--ai", action="store_true", help="video contains AI-generated scenes: post with Instagram's AI label")
 a = ap.parse_args()
 
 src = Path(a.video).resolve()
@@ -36,6 +37,8 @@ jid = uuid.uuid4().hex[:8]
 (ROOT / "jobs").mkdir(exist_ok=True)
 job = {"id": jid, "kind": a.kind, "title": a.title, "caption": caption, "video": f"media/{name}",
        "post_at": when.isoformat(), "status": "pending"}
+if a.ai:
+    job["ai"] = True
 (ROOT / "jobs" / f"{jid}.json").write_text(json.dumps(job, indent=2, ensure_ascii=False), encoding="utf-8")
 git("add", "-A", "media", "jobs")
 git("commit", "-q", "-m", f"add {a.kind} {jid}: {a.title}")
