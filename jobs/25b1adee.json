@@ -5,12 +5,21 @@
   "caption": "Shaadi ka invite, mahal jaisa 🏰\n\nRoyal Palace theme: scrolls, photo gallery aur har function ki detail, ek link mein.\n\nWebsite invite ₹999.\n📲 DM karein \"INVITE\" ya WhatsApp: 8959226985\n🌐 thecreativeinvites.com\n\n#thecreativeinvites #websiteinvite #weddingwebsite #digitalinvite #weddinginvitation #indianwedding #einvite #royalwedding",
   "video": "media/12-05_web-royal-palace.mp4",
   "post_at": "2026-12-05T19:30:00+05:30",
-  "status": "scheduled",
+  "status": "posted",
   "preview_sent": "2026-12-04T14:00:21.349977+00:00",
   "also": [
     "facebook",
     "youtube",
     "linkedin",
     "pinterest"
-  ]
+  ],
+  "attempts": 1,
+  "link": "https://www.instagram.com/reel/DgkceZNBs46/",
+  "cross_tries": 1,
+  "cross": {
+    "facebook": "https://www.facebook.com/reel/1212756614410344",
+    "youtube": "https://youtu.be/outWJ1kL8pc",
+    "linkedin": "ERROR: LinkedIn init 401: Invalid access token",
+    "pinterest": "ERROR: Pinterest token 401: The authorization grant is invalid"
+  }
 }
