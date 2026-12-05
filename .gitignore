@@ -1,0 +1,4 @@
+youtube_client.json
+.env.local
+*.token.json
+__pycache__/

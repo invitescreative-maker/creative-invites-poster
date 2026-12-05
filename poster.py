@@ -217,6 +217,36 @@ def publish(job) -> str:
         return media_id
 
 
+def cross_post(job):
+    """Also post to the other platforms listed in job['also']. Never touches the Instagram status."""
+    import crosspost
+    done = job.setdefault("cross", {})
+    for name in job.get("also", []):
+        if name in done and not str(done[name]).startswith("ERROR"):
+            continue
+        try:
+            done[name] = crosspost.PLATFORMS[name](job)
+            say(f"✅ Also posted to {name}: {job['title']}" + chr(10) + f"{done[name]}")
+        except Exception as e:
+            done[name] = f"ERROR: {e}"
+            say(f"⚠️ {name} failed for '{job['title']}' (Instagram is fine):" + chr(10) + f"{e}")
+    save_job(job)
+
+
+def retry_cross():
+    """A failed cross-post is retried once on a later run."""
+    for p in sorted(JOBS.glob("*.json")):
+        try:
+            job = load_job(p)
+        except Exception:
+            continue
+        bad = [n for n, v in job.get("cross", {}).items() if str(v).startswith("ERROR")]
+        missing = [n for n in job.get("also", []) if n not in job.get("cross", {})]
+        if job.get("status") == "posted" and (bad or missing) and job.get("cross_tries", 0) < 2:
+            job["cross_tries"] = job.get("cross_tries", 0) + 1
+            cross_post(job)
+
+
 def post_due():
     for p in sorted(JOBS.glob("*.json")):
         try:
@@ -286,6 +316,10 @@ if __name__ == "__main__":
     handle_taps()
     previews_due()
     post_due()
+    try:
+        retry_cross()
+    except Exception as e:
+        log(f"cross-post retry error: {e}")
     try:
         watchdog()
     except Exception as e:
