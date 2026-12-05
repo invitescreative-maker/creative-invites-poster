@@ -21,12 +21,19 @@ ap.add_argument("--caption-file")
 ap.add_argument("--at", required=True, help='"YYYY-MM-DD HH:MM" IST')
 ap.add_argument("--kind", default="reel", choices=["reel", "story"])
 ap.add_argument("--ai", action="store_true", help="video contains AI-generated scenes: post with Instagram's AI label")
-ap.add_argument("--also", default="", help="comma list: youtube,linkedin")
+ap.add_argument("--also", default="", help="comma list: facebook,youtube,linkedin,pinterest")
 a = ap.parse_args()
 
 src = Path(a.video).resolve()
-if not src.exists() or src.stat().st_size > 49 * 1024 * 1024:
-    raise SystemExit("video missing, or over 49 MB (Telegram preview limit): compress it first")
+if not src.exists():
+    raise SystemExit("video missing")
+import quality
+info, problems, notes = quality.check(src)
+print(f"{src.name}: {info['w']}x{info['h']} {info['fps']:.0f}fps {info['mbps']:.1f}Mbps {info['dur']:.0f}s {info['size'] / 1048576:.0f}MB")
+for n in notes:
+    print("  note:", n)
+if problems:
+    raise SystemExit("Fix first: " + "; ".join(problems))
 when = datetime.strptime(a.at, "%Y-%m-%d %H:%M").replace(tzinfo=IST)
 caption = Path(a.caption_file).read_text(encoding="utf-8").strip() if a.caption_file else ""
 git("pull", "--rebase", "-q")
@@ -34,10 +41,16 @@ name = re.sub(r"[^A-Za-z0-9._-]+", "-", src.name)
 dest = ROOT / "media" / name
 if dest.resolve() != src:
     shutil.copy2(src, dest)
+preview = None
+if src.stat().st_size > quality.TELEGRAM_LIMIT:      # post the full-quality file; only the Telegram preview is small
+    preview = f"media/preview-{dest.stem}.mp4"
+    quality.make_preview(src, ROOT / preview)
 jid = uuid.uuid4().hex[:8]
 (ROOT / "jobs").mkdir(exist_ok=True)
 job = {"id": jid, "kind": a.kind, "title": a.title, "caption": caption, "video": f"media/{name}",
        "post_at": when.isoformat(), "status": "pending"}
+if preview:
+    job["preview"] = preview
 if a.ai:
     job["ai"] = True
 if a.also:

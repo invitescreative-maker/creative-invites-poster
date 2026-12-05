@@ -2,6 +2,7 @@
 Secrets (env): YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN, LI_ACCESS_TOKEN, LI_PERSON_URN
 Job fields: "also": ["youtube", "linkedin"], optional "yt_title", "yt_description", "li_text", "ai".
 """
+import json
 import os
 import re
 from pathlib import Path
@@ -135,4 +136,41 @@ def pinterest(job):
     return "https://www.pinterest.com/pin/" + p.json()["id"]
 
 
-PLATFORMS = {"youtube": youtube, "linkedin": linkedin, "pinterest": pinterest}
+# ------------------------------------------------------------ Facebook Page (Reels API, same hosted-file method as Instagram)
+def facebook(job):
+    import time
+    import urllib.parse
+    env = os.environ
+    graph = "https://graph.facebook.com/v23.0"
+    page = env.get("FB_PAGE_ID", "103443302570086")
+    r = requests.get(f"{graph}/{page}", params={"fields": "access_token", "access_token": env["FB_ACCESS_TOKEN"]}, timeout=30)
+    if r.status_code != 200 or "access_token" not in r.json():
+        _fail("Facebook page token", r)
+    tok = r.json()["access_token"]
+    s = requests.post(f"{graph}/{page}/video_reels", data={"upload_phase": "start", "access_token": tok}, timeout=60)
+    if s.status_code != 200:
+        _fail("Facebook start", s)
+    vid, up_url = s.json()["video_id"], s.json()["upload_url"]
+    repo = env.get("GITHUB_REPOSITORY", "invitescreative-maker/creative-invites-poster")
+    file_url = f"https://raw.githubusercontent.com/{repo}/main/{urllib.parse.quote(job['video'])}"
+    u = requests.post(up_url, headers={"Authorization": "OAuth " + tok, "file_url": file_url}, timeout=300)
+    if u.status_code != 200:
+        _fail("Facebook upload", u)
+    text = job.get("fb_text") or job.get("caption", "")
+    f = requests.post(f"{graph}/{page}/video_reels", data={
+        "upload_phase": "finish", "video_id": vid, "video_state": "PUBLISHED", "description": text[:2000],
+        "title": job["title"][:100], "access_token": tok}, timeout=120)
+    if f.status_code != 200:
+        _fail("Facebook publish", f)
+    for _ in range(60):
+        st = requests.get(f"{graph}/{vid}", params={"fields": "status", "access_token": tok}, timeout=30).json().get("status", {})
+        phase = (st.get("publishing_phase") or {}).get("status") or st.get("video_status")
+        if phase in ("complete", "ready"):
+            break
+        if phase == "error":
+            raise RuntimeError("Facebook processing failed: " + json.dumps(st)[:200])
+        time.sleep(10)
+    return f"https://www.facebook.com/reel/{vid}"
+
+
+PLATFORMS = {"facebook": facebook, "youtube": youtube, "linkedin": linkedin, "pinterest": pinterest}

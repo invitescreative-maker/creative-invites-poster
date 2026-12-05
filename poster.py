@@ -88,7 +88,7 @@ def send_preview(job):
     head = f"PREVIEW: {job['title']}\n{job.get('kind', 'reel').upper()} | {nice(job['post_at'])}"
     if job.get("ai"):
         head += " | AI label ON"
-    files = [job["video"]] if job.get("video") else job.get("images", [])
+    files = [job.get("preview") or job["video"]] if job.get("video") else job.get("images", [])
     missing = [f for f in files if not (ROOT / f).exists()]
     if missing or not files:
         say(f"⚠️ {head}\nFile missing in the repo: {', '.join(missing) or 'no media'}")
