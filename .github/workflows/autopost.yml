@@ -44,6 +44,10 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           LI_ACCESS_TOKEN: ${{ secrets.LI_ACCESS_TOKEN }}
           LI_PERSON_URN: ${{ secrets.LI_PERSON_URN }}
+          PIN_CLIENT_ID: ${{ secrets.PIN_CLIENT_ID }}
+          PIN_CLIENT_SECRET: ${{ secrets.PIN_CLIENT_SECRET }}
+          PIN_REFRESH_TOKEN: ${{ secrets.PIN_REFRESH_TOKEN }}
+          PIN_BOARD_ID: ${{ secrets.PIN_BOARD_ID }}
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "autopost-bot"

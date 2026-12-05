@@ -89,4 +89,50 @@ def linkedin(job):
     return f"https://www.linkedin.com/feed/update/{urn}/" if urn else "posted"
 
 
-PLATFORMS = {"youtube": youtube, "linkedin": linkedin}
+# ------------------------------------------------------------ Pinterest (API v5; needs Standard access to be public)
+def pinterest(job):
+    import subprocess
+    import time
+    env = os.environ
+    import base64
+    base = env.get("PIN_API", "https://api.pinterest.com/v5")
+    basic = base64.b64encode(f"{env['PIN_CLIENT_ID']}:{env['PIN_CLIENT_SECRET']}".encode()).decode()
+    t = requests.post(f"{base}/oauth/token", headers={"Authorization": "Basic " + basic},
+                      data={"grant_type": "refresh_token", "refresh_token": env["PIN_REFRESH_TOKEN"]}, timeout=30)
+    if t.status_code != 200:
+        _fail("Pinterest token", t)
+    h = {"Authorization": "Bearer " + t.json()["access_token"]}
+    path = ROOT / job["video"]
+    reg = requests.post(f"{base}/media", headers=h, json={"media_type": "video"}, timeout=60)
+    if reg.status_code not in (200, 201):
+        _fail("Pinterest media", reg)
+    m = reg.json()
+    with path.open("rb") as fh:
+        up = requests.post(m["upload_url"], data=m["upload_parameters"], files={"file": (path.name, fh, "video/mp4")}, timeout=900)
+    if up.status_code not in (200, 201, 204):
+        _fail("Pinterest upload", up)
+    for _ in range(60):
+        st = requests.get(f"{base}/media/{m['media_id']}", headers=h, timeout=30).json().get("status")
+        if st == "succeeded":
+            break
+        if st == "failed":
+            raise RuntimeError("Pinterest media processing failed")
+        time.sleep(10)
+    else:
+        raise RuntimeError("Pinterest media processing timed out")
+    cover = ROOT / "media" / (path.stem + "_cover.jpg")
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", "1", "-i", str(path), "-frames:v", "1", str(cover)], check=True)
+    import base64
+    body = {"board_id": job.get("pin_board") or env["PIN_BOARD_ID"], "title": (job.get("pin_title") or job["title"])[:100],
+            "description": (job.get("pin_description") or job.get("caption", "").split("📲")[0].strip())[:500],
+            "link": job.get("pin_link", "https://thecreativeinvites.com"),
+            "media_source": {"source_type": "video_id", "media_id": m["media_id"],
+                             "cover_image_content_type": "image/jpeg",
+                             "cover_image_data": base64.b64encode(cover.read_bytes()).decode()}}
+    p = requests.post(f"{base}/pins", headers=h, json=body, timeout=60)
+    if p.status_code not in (200, 201):
+        _fail("Pinterest pin", p)
+    return "https://www.pinterest.com/pin/" + p.json()["id"]
+
+
+PLATFORMS = {"youtube": youtube, "linkedin": linkedin, "pinterest": pinterest}
