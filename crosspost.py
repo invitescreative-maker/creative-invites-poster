@@ -13,6 +13,13 @@ ROOT = Path(__file__).resolve().parent
 LI_VERSION = os.environ.get("LI_VERSION", "202511")
 
 
+def joined(prefix, fallback):
+    """Long tokens are stored as several short secrets (prefix_1, prefix_2, ...) because pasting more than ~280
+    characters into GitHub's secret box got cut off. Falls back to the single secret."""
+    parts = [os.environ.get(f"{prefix}_{i}", "") for i in range(1, 6)]
+    return "".join(parts) if parts[0] else os.environ[fallback]
+
+
 def _fail(what, r):
     try:
         d = r.json()
@@ -53,7 +60,7 @@ def youtube(job):
 def linkedin(job):
     env = os.environ
     owner = env["LI_PERSON_URN"]
-    h = {"Authorization": "Bearer " + env["LI_ACCESS_TOKEN"], "LinkedIn-Version": LI_VERSION,
+    h = {"Authorization": "Bearer " + joined("LI_TOKEN", "LI_ACCESS_TOKEN"), "LinkedIn-Version": LI_VERSION,
          "X-Restli-Protocol-Version": "2.0.0"}
     path = ROOT / job["video"]
     size = path.stat().st_size
@@ -99,7 +106,7 @@ def pinterest(job):
     base = env.get("PIN_API", "https://api.pinterest.com/v5")
     basic = base64.b64encode(f"{env['PIN_CLIENT_ID']}:{env['PIN_CLIENT_SECRET']}".encode()).decode()
     t = requests.post(f"{base}/oauth/token", headers={"Authorization": "Basic " + basic},
-                      data={"grant_type": "refresh_token", "refresh_token": env["PIN_REFRESH_TOKEN"]}, timeout=30)
+                      data={"grant_type": "refresh_token", "refresh_token": joined("PIN_RT", "PIN_REFRESH_TOKEN")}, timeout=30)
     if t.status_code != 200:
         _fail("Pinterest token", t)
     h = {"Authorization": "Bearer " + t.json()["access_token"]}

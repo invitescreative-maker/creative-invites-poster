@@ -49,6 +49,11 @@ jobs:
           PIN_REFRESH_TOKEN: ${{ secrets.PIN_REFRESH_TOKEN }}
           PIN_BOARD_ID: ${{ secrets.PIN_BOARD_ID }}
           FB_ACCESS_TOKEN: ${{ secrets.FB_ACCESS_TOKEN }}
+          LI_TOKEN_1: ${{ secrets.LI_TOKEN_1 }}
+          LI_TOKEN_2: ${{ secrets.LI_TOKEN_2 }}
+          PIN_RT_1: ${{ secrets.PIN_RT_1 }}
+          PIN_RT_2: ${{ secrets.PIN_RT_2 }}
+          PIN_RT_3: ${{ secrets.PIN_RT_3 }}
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "autopost-bot"
