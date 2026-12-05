@@ -228,7 +228,9 @@ def cross_post(job):
             done[name] = crosspost.PLATFORMS[name](job)
             say(f"✅ Also posted to {name}: {job['title']}" + chr(10) + f"{done[name]}")
         except Exception as e:
-            done[name] = f"ERROR: {e}"
+            pre = {"linkedin": "LI_", "pinterest": "PIN_", "youtube": "YT_", "facebook": "FB_"}[name]
+            lens = ",".join(f"{k}={len(v)}" for k, v in sorted(os.environ.items()) if k.startswith(pre))
+            done[name] = f"ERROR: {e} [runner secret lengths: {lens}]"
             say(f"⚠️ {name} failed for '{job['title']}' (Instagram is fine):" + chr(10) + f"{e}")
     save_job(job)
 
