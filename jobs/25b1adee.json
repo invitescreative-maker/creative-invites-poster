@@ -15,11 +15,11 @@
   ],
   "attempts": 1,
   "link": "https://www.instagram.com/reel/DgkceZNBs46/",
-  "cross_tries": 0,
+  "cross_tries": 1,
   "cross": {
     "facebook": "https://www.facebook.com/reel/1212756614410344",
     "youtube": "https://youtu.be/outWJ1kL8pc",
-    "linkedin": "ERROR: LinkedIn init 401: Invalid access token [runner secret lengths: LI_ACCESS_TOKEN=284,LI_PERSON_URN=24]",
-    "pinterest": "ERROR: Pinterest token 401: The authorization grant is invalid [runner secret lengths: PIN_BOARD_ID=18,PIN_CLIENT_ID=7,PIN_CLIENT_SECRET=40,PIN_REFRESH_TOKEN=282]"
+    "linkedin": "ERROR: LinkedIn init 426: Requested version 20251101 is not active [runner secret lengths: LI_ACCESS_TOKEN=350,LI_PERSON_URN=24,LI_TOKEN_1=200,LI_TOKEN_2=150]",
+    "pinterest": "ERROR: Pinterest token 401: The authorization grant is invalid [runner secret lengths: PIN_BOARD_ID=18,PIN_CLIENT_ID=7,PIN_CLIENT_SECRET=40,PIN_REFRESH_TOKEN=537,PIN_RT_1=200,PIN_RT_2=200,PIN_RT_3=137]"
   }
 }
