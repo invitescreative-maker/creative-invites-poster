@@ -33,7 +33,7 @@ class H(http.server.BaseHTTPRequestHandler):
 srv = http.server.HTTPServer(("localhost", PORT), H)
 webbrowser.open("https://www.pinterest.com/oauth/?" + urllib.parse.urlencode({
     "client_id": cid, "redirect_uri": REDIRECT, "response_type": "code", "state": "ci",
-    "scope": "pins:read,pins:write,boards:read,user_accounts:read"}))
+    "scope": "pins:read,pins:write,boards:read,boards:write,user_accounts:read"}))
 while "code" not in got and "error" not in got:
     srv.handle_request()
 if "error" in got:
