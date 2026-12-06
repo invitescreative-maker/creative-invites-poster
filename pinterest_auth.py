@@ -49,9 +49,7 @@ print("Boards:")
 for b in boards:
     print(f"  {b['id']}  {b['name']}")
 pick = next((b for b in boards if "wedding" in b["name"].lower() or "invit" in b["name"].lower()), None)
-if pick:
-    lines += f"PIN_BOARD_ID={pick['id']}\n"
-    print("Using board:", pick["name"])
+print("Board setting left unchanged.")
 with ENV.open("a", encoding="utf-8") as fh:
     fh.write(lines)
 print("Saved Pinterest token to .env.local")
