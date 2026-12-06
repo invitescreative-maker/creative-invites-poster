@@ -10,7 +10,7 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parent
-LI_VERSION = os.environ.get("LI_VERSION", "202511")
+LI_VERSION = os.environ.get("LI_VERSION", "202611")
 
 
 def joined(prefix, fallback):
