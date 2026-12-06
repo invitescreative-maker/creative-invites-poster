@@ -15,11 +15,11 @@
   ],
   "attempts": 1,
   "link": "https://www.instagram.com/reel/DgkceZNBs46/",
-  "cross_tries": 1,
+  "cross_tries": 2,
   "cross": {
     "facebook": "https://www.facebook.com/reel/1212756614410344",
     "youtube": "https://youtu.be/outWJ1kL8pc",
     "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7535238748003979265/",
-    "pinterest": "ERROR: [Errno 2] No such file or directory: 'ffmpeg' [runner secret lengths: PIN_BOARD_ID=18,PIN_CLIENT_ID=7,PIN_CLIENT_SECRET=40,PIN_REFRESH_TOKEN=537,PIN_RT_1=200,PIN_RT_2=200,PIN_RT_3=139]"
+    "pinterest": "ERROR: Pinterest pin 401: Your token does not have sufficient permissions to perform this operation. Please ensure your token is authorized with the correct set of scopes. Missing: ['boards:write'] [runner secret lengths: PIN_BOARD_ID=18,PIN_CLIENT_ID=7,PIN_CLIENT_SECRET=40,PIN_REFRESH_TOKEN=537,PIN_RT_1=200,PIN_RT_2=200,PIN_RT_3=139]"
   }
 }
