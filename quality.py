@@ -49,10 +49,11 @@ def check(path):
 
 
 def make_preview(src, dest):
-    """Small copy for the Telegram preview only (never posted)."""
-    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(src), "-vf", "scale=720:-2", "-c:v", "libx264",
-                    "-preset", "medium", "-crf", "27", "-maxrate", "3M", "-bufsize", "6M", "-pix_fmt", "yuv420p",
-                    "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(dest)], check=True)
+    """Copy for the Telegram preview only (never posted): 1080p, sized just under Telegram's 50 MB limit."""
+    rate = int(min(9000, 44 * 8192 / probe(Path(src))["dur"] - 200))
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(src), "-c:v", "libx264", "-preset", "medium",
+                    "-b:v", f"{rate}k", "-maxrate", f"{rate}k", "-bufsize", f"{rate * 2}k", "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(dest)], check=True)
 
 
 if __name__ == "__main__":
