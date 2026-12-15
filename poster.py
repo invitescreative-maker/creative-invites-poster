@@ -225,7 +225,10 @@ def cross_post(job):
         if name in done and not str(done[name]).startswith("ERROR"):
             continue
         try:
-            done[name] = crosspost.PLATFORMS[name](job)
+            # Instagram keeps the trending sound; video platforms only ever get the licensed-music copy
+            if name != "gbp" and not job.get("safe_video"):
+                raise RuntimeError("held: no copyright-safe audio copy yet (run safe_audio.py)")
+            done[name] = crosspost.PLATFORMS[name](job if name == "gbp" else {**job, "video": job["safe_video"]})
             say(f"✅ Also posted to {name}: {job['title']}" + chr(10) + f"{done[name]}")
         except Exception as e:
             pre = {"linkedin": "LI_", "pinterest": "PIN_", "youtube": "YT_", "facebook": "FB_", "gbp": "GBP_"}[name]

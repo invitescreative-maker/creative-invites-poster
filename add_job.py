@@ -59,6 +59,12 @@ if "gbp" in job.get("also", []):      # Business Profile takes a photo, not vide
     job["gbp_photo"] = f"media/gbp-{jid}.jpg"
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", "4", "-i", str(dest), "-frames:v", "1",
                     "-vf", "crop=1080:1440:0:110", "-q:v", "2", str(ROOT / job["gbp_photo"])], check=True)
+if any(x != "gbp" for x in job.get("also", [])):
+    import safe_audio
+    if safe_audio.make(dest, ROOT / "media" / f"safe-{jid}.mp4"):
+        job["safe_video"] = f"media/safe-{jid}.mp4"
+    else:
+        print("WARNING: no tracks in ../music, so only Instagram (and Google) will be posted")
 (ROOT / "jobs" / f"{jid}.json").write_text(json.dumps(job, indent=2, ensure_ascii=False), encoding="utf-8")
 git("add", "-A", "media", "jobs")
 git("commit", "-q", "-m", f"add {a.kind} {jid}: {a.title}")
