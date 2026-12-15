@@ -180,4 +180,28 @@ def facebook(job):
     return f"https://www.facebook.com/reel/{vid}"
 
 
-PLATFORMS = {"facebook": facebook, "youtube": youtube, "linkedin": linkedin, "pinterest": pinterest}
+# ------------------------------------------------------------ Google Business Profile (photo + text + link; no video support)
+def gbp(job):
+    import urllib.parse
+    env = os.environ
+    cid, csec = env["YT_CLIENT_ID"], env["YT_CLIENT_SECRET"]
+    t = requests.post("https://oauth2.googleapis.com/token", data={"client_id": cid, "client_secret": csec,
+                      "refresh_token": env["GBP_REFRESH_TOKEN"], "grant_type": "refresh_token"}, timeout=30)
+    if t.status_code != 200:
+        _fail("Business Profile token", t)
+    if not job.get("cover"):
+        raise RuntimeError("Business Profile needs a photo: set job['cover'] (jpg committed in the repo)")
+    repo = env.get("GITHUB_REPOSITORY", "invitescreative-maker/creative-invites-poster")
+    photo = f"https://raw.githubusercontent.com/{repo}/main/{urllib.parse.quote(job['cover'])}"
+    text = (job.get("gbp_text") or job.get("caption", "").split("📲")[0].strip())[:1400]
+    body = {"languageCode": "en", "topicType": "STANDARD", "summary": text,
+            "callToAction": {"actionType": "LEARN_MORE", "url": job.get("pin_link", "https://thecreativeinvites.com")},
+            "media": [{"mediaFormat": "PHOTO", "sourceUrl": photo}]}
+    r = requests.post(f"https://mybusiness.googleapis.com/v4/{env['GBP_LOCATION']}/localPosts",
+                      headers={"Authorization": "Bearer " + t.json()["access_token"]}, json=body, timeout=60)
+    if r.status_code not in (200, 201):
+        _fail("Business Profile post", r)
+    return r.json().get("searchUrl") or r.json().get("name", "posted")
+
+
+PLATFORMS = {"facebook": facebook, "youtube": youtube, "linkedin": linkedin, "pinterest": pinterest, "gbp": gbp}
