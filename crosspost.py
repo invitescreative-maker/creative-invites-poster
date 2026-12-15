@@ -189,10 +189,11 @@ def gbp(job):
                       "refresh_token": env["GBP_REFRESH_TOKEN"], "grant_type": "refresh_token"}, timeout=30)
     if t.status_code != 200:
         _fail("Business Profile token", t)
-    if not job.get("cover"):
-        raise RuntimeError("Business Profile needs a photo: set job['cover'] (jpg committed in the repo)")
+    image = job.get("gbp_photo") or job.get("cover")
+    if not image:
+        raise RuntimeError("Business Profile needs a photo: set job['gbp_photo'] (jpg committed in the repo)")
     repo = env.get("GITHUB_REPOSITORY", "invitescreative-maker/creative-invites-poster")
-    photo = f"https://raw.githubusercontent.com/{repo}/main/{urllib.parse.quote(job['cover'])}"
+    photo = f"https://raw.githubusercontent.com/{repo}/main/{urllib.parse.quote(image)}"
     text = (job.get("gbp_text") or job.get("caption", "").split("📲")[0].strip())[:1400]
     body = {"languageCode": "en", "topicType": "STANDARD", "summary": text,
             "callToAction": {"actionType": "LEARN_MORE", "url": job.get("pin_link", "https://thecreativeinvites.com")},

@@ -21,7 +21,7 @@ ap.add_argument("--caption-file")
 ap.add_argument("--at", required=True, help='"YYYY-MM-DD HH:MM" IST')
 ap.add_argument("--kind", default="reel", choices=["reel", "story"])
 ap.add_argument("--ai", action="store_true", help="video contains AI-generated scenes: post with Instagram's AI label")
-ap.add_argument("--also", default="", help="comma list: facebook,youtube,linkedin,pinterest")
+ap.add_argument("--also", default="", help="comma list: facebook,youtube,linkedin,pinterest,gbp")
 a = ap.parse_args()
 
 src = Path(a.video).resolve()
@@ -55,6 +55,10 @@ if a.ai:
     job["ai"] = True
 if a.also:
     job["also"] = [x for x in a.also.split(",") if x]
+if "gbp" in job.get("also", []):      # Business Profile takes a photo, not video
+    job["gbp_photo"] = f"media/gbp-{jid}.jpg"
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", "4", "-i", str(dest), "-frames:v", "1",
+                    "-vf", "crop=1080:1440:0:110", "-q:v", "2", str(ROOT / job["gbp_photo"])], check=True)
 (ROOT / "jobs" / f"{jid}.json").write_text(json.dumps(job, indent=2, ensure_ascii=False), encoding="utf-8")
 git("add", "-A", "media", "jobs")
 git("commit", "-q", "-m", f"add {a.kind} {jid}: {a.title}")

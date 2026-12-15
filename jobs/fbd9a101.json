@@ -7,5 +7,9 @@
   "post_at": "2026-12-19T19:30:00+05:30",
   "status": "pending",
   "preview_sent": "2026-12-06T14:00:52.411156+00:00",
-  "late_alerted": true
+  "late_alerted": true,
+  "gbp_photo": "media/gbp-fbd9a101.jpg",
+  "also": [
+    "gbp"
+  ]
 }
