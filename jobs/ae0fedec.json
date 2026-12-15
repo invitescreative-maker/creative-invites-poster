@@ -16,6 +16,8 @@
   "cross_tries": 1,
   "cross": {
     "facebook": "https://www.facebook.com/reel/1735699484943142",
-    "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7538242057719607296/"
-  }
+    "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7538242057719607296/",
+    "gbp": "https://local.google.com/place?id=5616304032477895882&use=posts&lpsid=CAIQACoeChxtc3BfaDo1NGVpcXlJOVltRWt3MVc1Z3lsYy1B"
+  },
+  "cover": "media/gbp-aaina-mahal.jpg"
 }
