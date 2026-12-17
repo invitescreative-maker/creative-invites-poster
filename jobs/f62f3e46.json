@@ -5,7 +5,7 @@
   "caption": "Mor darbar wala shaahi invite 🦚\n\nPeacock Darbar theme: scratch to reveal date, family, gallery aur venue map.\n\nWebsite invite ₹999.\n📲 DM karein \"INVITE\" ya WhatsApp: 8959226985\n🌐 thecreativeinvites.com\n\n#thecreativeinvites #websiteinvite #weddingwebsite #digitalinvite #weddinginvitation #indianwedding #einvite #peacocktheme #royalwedding",
   "video": "media/12-17_web-peacock-darbar.mp4",
   "post_at": "2026-12-17T19:30:00+05:30",
-  "status": "scheduled",
+  "status": "posted",
   "preview": "media/preview-12-17_web-peacock-darbar.mp4",
   "also": [
     "facebook",
@@ -14,5 +14,13 @@
   ],
   "gbp_photo": "media/gbp-f62f3e46.jpg",
   "safe_video": "media/safe-f62f3e46.mp4",
-  "preview_sent": "2026-12-16T14:00:28.367970+00:00"
+  "preview_sent": "2026-12-16T14:00:28.367970+00:00",
+  "attempts": 1,
+  "link": "https://www.instagram.com/reel/DhDV9nwp6eK/",
+  "cross_tries": 1,
+  "cross": {
+    "facebook": "https://www.facebook.com/reel/1889337018730576",
+    "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7539329133508681728/",
+    "gbp": "ERROR: Business Profile token 400: invalid_grant [runner secret lengths: GBP_LOCATION=60,GBP_REFRESH_TOKEN=127]"
+  }
 }
