@@ -21,6 +21,6 @@
   "cross": {
     "facebook": "https://www.facebook.com/reel/1889337018730576",
     "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7539329133508681728/",
-    "gbp": "ERROR: Business Profile token 400: invalid_grant [runner secret lengths: GBP_LOCATION=60,GBP_REFRESH_TOKEN=127]"
+    "gbp": "https://local.google.com/place?id=5616304032477895882&use=posts&lpsid=CAIQACoeChxtc3BfaDoyQWthMDYxaWhVN0dXT3ZIZUQ4aDlB"
   }
 }
