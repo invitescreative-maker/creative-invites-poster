@@ -22,6 +22,7 @@ ap.add_argument("--at", required=True, help='"YYYY-MM-DD HH:MM" IST')
 ap.add_argument("--kind", default="reel", choices=["reel", "story"])
 ap.add_argument("--ai", action="store_true", help="video contains AI-generated scenes: post with Instagram's AI label")
 ap.add_argument("--also", default="", help="comma list: facebook,youtube,linkedin,pinterest,gbp")
+ap.add_argument("--cover", help="1080x1920 jpg used as the Instagram cover")
 a = ap.parse_args()
 
 src = Path(a.video).resolve()
@@ -51,6 +52,9 @@ job = {"id": jid, "kind": a.kind, "title": a.title, "caption": caption, "video":
        "post_at": when.isoformat(), "status": "pending"}
 if preview:
     job["preview"] = preview
+if a.cover:
+    job["cover"] = f"media/cover-{jid}.jpg"
+    shutil.copy2(a.cover, ROOT / job["cover"])
 if a.ai:
     job["ai"] = True
 if a.also:
